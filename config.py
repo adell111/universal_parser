@@ -1,9 +1,10 @@
-TIMEOUT = 15
+from models import Field
 
+TIMEOUT = 15
 FIELDS = [
-    ("Цитата", "span.text", ""),
-    ("Автор", "small.author", ""),
-    ("Тег", "div.tags > a.tag", ""),
-    ("Ссылка", "a", "href")
+    Field("Цитата", "span.text", ""),
+    Field("Автор", "small.author", ""),
+    Field("Тег", "div.tags > a.tag", ""),
+    Field("Ссылка", "a", "href")
 ] # Имя, селектор, атрибут.
 
