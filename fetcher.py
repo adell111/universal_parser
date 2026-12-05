@@ -2,6 +2,14 @@ import requests
 
 
 class PageFetcher:
+    """Загружает HTML-страницы и приводит сетевые ошибки к единому виду.
+    
+    Создаёт request.Session. Любая проблема возвращается как сообщение об ошибке
+
+    Принимает:
+        timeout: максимальное время ождиания ответа
+        user_agent: настройки того, как клиент представляется для сервера.
+    """
     def __init__(self, timeout, user_agent):
         self.user_agent = user_agent
         self.headers = {"User-Agent": user_agent}
@@ -9,6 +17,16 @@ class PageFetcher:
         self.session = requests.Session()
         self.session.headers.update(self.headers)
     def fetch(self, url):
+        """Загружает страницу по URL
+
+        Принимает:
+            url: адрес страницы
+            
+        Возвращает:
+            Кортеж из трёх элементов:
+            (False, сообщение об ошибке, "") - при любой ошибке
+            (True, html страницы, final_ulr) - при успехе, при final_url URL страницы по перенаправлений.
+        """
         if not url.strip():
             return False, "Пустой URL", ""
         if url.strip().startswith(('http://','https://')):
