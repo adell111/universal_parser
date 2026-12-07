@@ -18,8 +18,14 @@ class ParsedTable:
     def __init__(self, rows = None, field_names = None):
         self._rows = rows or []
         self._field_names = field_names or []
-        self.count = len(self._rows)
-        self.is_empty = self.count == 0
+
+    @property
+    def count(self):
+        return len(self._rows)
+
+    @property
+    def is_empty(self):
+        return self.count == 0       
         
     def find(self,text):
         result = []
@@ -34,4 +40,24 @@ class ParsedTable:
                     result.append(row)
                     break
         return result
-    
+
+    def _sort_key(value: str):
+        try:
+            num = float(value.replace(',','.'))
+            return (0, num)
+        except ValueError:
+            return (1, value.lower())
+
+    def sorted_by(self, column: str, reverse = False) -> ParsedTable:
+        if column not in self._field_names:
+            return ParsedTable(self._rows,self._field_names)
+        result: list[dict] = []
+        empty: list[dict] = []
+        for row in self._rows:
+            value = row.get(column,"")
+            if value:
+                result.append(row)
+            else:
+                empty.append(row)
+        sort_rows = sorted(result, key=lambda row: self._sort_key(row.get(column, "")), reverse = reverse)
+        return ParsedTable(sort_rows + empty, self._field_names)
