@@ -2,9 +2,12 @@ from models import Field
 from parser import UniversalParser
 from fetcher import PageFetcher
 from ui import (
+    ask,
     show_menu,
     ask_choice,
-    pause
+    pause,
+    print_table,
+    print_message
 )
 from config import USER_AGENT, TIMEOUT
 
@@ -52,7 +55,19 @@ class App:
             pause()
 
     def _load_page(self):
-        print("Функция пока не реализована.\n")
+        url = ask(" Укажите URL сайта (https://quotes.toscrape.com/):") or "https://quotes.toscrape.com/"
+        ok, payload, final_url = self.fetcher.fetch(url)
+        if not ok:
+            print_message(payload)
+            return
+        self.url = url
+        self.html = payload
+        self.base_url = final_url
+        print(" Сайт загружен. ")
+        print(" Длина HTML:", len(payload)) 
+        print(f" Контейнеров div.quote: {self.parser.count_matches(payload, self.container)}")
+        if final_url != url:
+            print(f"Перенаправление на {final_url}")    
 
     def _set_container(self):
         print("Функция пока не реализована.\n")

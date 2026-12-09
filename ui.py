@@ -24,12 +24,30 @@ def ask_choice(count) -> int:
     except ValueError:
         print("Введите целое число!\n")
         return
-    
-def print_table(ParsedTable, max_lines):
-    pass
+
+def short(value: str):
+    if len(value) > 40:
+        return value[:40] + "..."
+    return value
+
+def print_table(table: ParsedTable, limit = None):
+    if table.is_empty:
+        print("Нет данных...")
+        return
+    names = table.field_names
+    head = " | ".join(names)
+    print(head)
+    print("*" * len(head))
+    rows = table.rows if limit is None else table.rows[:limit]
+    for number, row in enumerate(rows, start = 1):
+        line = []
+        for name in names:
+            line.append(short(str(row.get(name, "")).replace("\n"," ")))
+        print(number, "|", " | ".join(line))
+
 
 def print_message(text):
-    pass
+    print(f"[!] {text.strip()}")
 
 def pause():
     input("Нажмите Enter чтобы продолжить...\n")
