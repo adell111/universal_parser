@@ -5,7 +5,7 @@ from config import TIMEOUT,FIELDS, USER_AGENT
 
 def main():
     # Указывать URL сайта https://quotes.toscrape.com/ для начала
-    url = ask(" Укажите URL сайта. ")
+    url = ask(" Укажите URL сайта (https://quotes.toscrape.com/):") or "https://quotes.toscrape.com/"
     parser = UniversalParser()
     fetcher = PageFetcher(TIMEOUT,USER_AGENT)
     if not url:
