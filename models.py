@@ -30,6 +30,14 @@ class ParsedTable:
         self._field_names = field_names or []
 
     @property
+    def rows(self):
+        return self._rows
+
+    @property
+    def fieled_names(self):
+        return self._field_names
+    
+    @property
     def count(self):
         return len(self._rows)
 
@@ -39,7 +47,7 @@ class ParsedTable:
         
     def find(self,text):
         """Ищет записи, содержащие подстроку, во всех колонках.
-        
+
         Принимает:
             text: строка поиска; числа приводятся к строке.
 
