@@ -53,3 +53,12 @@ class UniversalParser:
             return True, ""
         except SelectorSyntaxError as e:
             return False, "Селектор задан неправильно."
+
+    def get_next_link(self, html, selector="li.next > a"):
+        """Возвращает абсолютный/относительный href ссылки «дальше» или пустую строку."""
+        soup = BeautifulSoup(html, "html.parser")
+        link = soup.select_one(selector)
+        if link is None:
+            return ""
+        href = link.get("href", "")
+        return href

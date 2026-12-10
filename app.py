@@ -1,3 +1,5 @@
+from urllib.parse import urljoin
+
 from models import Field,ParsedTable
 from parser import UniversalParser
 from fetcher import PageFetcher
@@ -9,7 +11,7 @@ from ui import (
     print_table,
     print_message
 )
-from config import USER_AGENT, TIMEOUT
+from config import USER_AGENT, TIMEOUT, DEFAULT_MAX_PAGES
 
 DEFAULT_FIELDS = [
     Field("Цитата", "span.text", ""),
@@ -23,10 +25,17 @@ MAIN_MENU = [
     "Задать контейнер (селектор карточки)",
     "Настроить поля",
     "Предпросмотр (первые 5 записей)",
-    "Разобрать страницу и показать таблицу"
+    "Разобрать страницу и показать таблицу",
+    "Разобрать все страницы (пагинация)"
 ]
+
+FIELD_MENU = [
+    "Показать текущие поля",
+    "Добавить поле",
+    "Удалить поле",
+    ]
 class App:
-    def __init__(self, url = "", container = "div.quote", fields = None, html = "",  base_url = ""):
+    def __init__(self, url = "", container = "div.quote", fields = None, html = "",  base_url = "", next_selector = "li.next > a"):
         self.url = url
         self.container = container
         self.fields = fields or list(DEFAULT_FIELDS)
@@ -35,6 +44,7 @@ class App:
         self.parser = UniversalParser()
         self.fetcher = PageFetcher(TIMEOUT, USER_AGENT)
         self.table = None
+        self.next_selector = next_selector
 
     def run(self):
         while True:
@@ -54,6 +64,8 @@ class App:
                 self._preview()
             elif choice == 5:
                 self._parse()
+            elif choice == 6:
+                self._pagination()
             pause()
 
     def _load_page(self):
@@ -88,7 +100,7 @@ class App:
             print_message(msg)
             return
         self.container = sel
-        print("Селектор успешно добавлен.")
+        print("Контейнер сохранен.")
         if self.html:
             count_sel = self.parser.count_matches(self.html, sel)
             print(f"Карточек найдено: {count_sel}")
@@ -96,12 +108,6 @@ class App:
                 print("Возможно неверный селектор.")
         
     def _edit_fields(self):
-        FIELD_MENU = [
-            "Показать текущие поля",
-            "Добавить поле",
-            "Удалить поле",
-        ]
-        
         while True:
             show_menu("Настройка полей", FIELD_MENU, exit_text="Назад")
             choice = ask_choice(len(FIELD_MENU))
@@ -149,8 +155,6 @@ class App:
             else:
                 print(f"Пример значения: {example}")
             
-        
-
     def _remove_field(self):
         if len(self.fields) == 1:
             print_message("Нельзя удалить последнее поле.")
@@ -159,7 +163,7 @@ class App:
         print("0. Выход.\n")
         print("Выберите поле, которое хотите удалить.")
         while True:
-            choice = ask_choice(len(self.fields), )
+            choice = ask_choice(len(self.fields))
             if choice == 0:
                 return
             elif choice is None:
@@ -185,4 +189,57 @@ class App:
             print_message("Ничего не найдено. Проверьте контейнер и селекторы.")
         print_table(self.table)
 
+    def _pagination(self):
+        if not self.html: 
+            print_message("Сначала загрузите страницу (пункт 1)")
+            return
+        sel = ask(f"Селектор ссылки «дальше» [текущий: {self.next_selector}] (Enter — оставить): ")
+        if sel:
+            ok, msg = self.parser.validate_selector(sel)
+            if not ok:
+                print_message(msg)
+                return
+            self.next_selector = sel
 
+        answer = ask(f"Сколько страниц обработать? (Enter — {DEFAULT_MAX_PAGES}): ")
+        if not answer:
+            limit = DEFAULT_MAX_PAGES
+        else:
+            try:
+                limit = int(answer)
+            except ValueError:
+                print_message("Нужно целое число.")
+                return
+        if limit < 1:
+            print_message("Можно обработать минимум 1 страницу.")
+            return
+        url = self.base_url
+        visited = set() 
+        all_rows = []           
+        pages = 0
+
+        while pages < limit:
+            if url in visited:
+                break
+            visited.add(url)
+            ok, html, final_url = self.fetcher.fetch(url)
+            if not ok:
+                print_message(f"Страница {pages + 1}: {html}")
+                break
+            rows = self.parser.parse_page(html, final_url, self.fields, self.container)
+            all_rows.extend(rows)
+            pages += 1
+            print(f"Страница {pages}: {final_url} — строк: {len(rows)}")
+            next_href = self.parser.get_next_link(html, self.next_selector)
+            if not next_href:
+                if self.parser.count_matches(html, self.next_selector) > 0:
+                    print_message("Ссылка «дальше» найдена, но у неё нет href. Проверьте селектор (нужен тег <a>).")
+                break   
+            url = urljoin(final_url, next_href)
+
+        names = [f.name for f in self.fields]
+        self.table = ParsedTable(all_rows, names)
+        if self.table.is_empty:
+            print_message("Ничего не найдено. Проверьте контейнер и селекторы.")
+        print_table(self.table)
+        print(f"Обработано страниц: {pages}, записей: {self.table.count}")
