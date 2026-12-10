@@ -8,12 +8,12 @@ def ask(prompt):
     return input(prompt).strip()
 
 def show_menu(title: str, items: list, exit_text = "Выход"):
-    print("=== " + title.strip() + " ===")
+    print("\n=== " + title.strip() + " ===")
     for index, item in enumerate(items, start = 1):
         print(f"{index}. {item.strip()}")
     print(f"0. {exit_text}")
 
-def ask_choice(count) -> int:
+def ask_choice(count: int | None) -> int:
     try:
         choice = int(input("Ваш выбор: "))
         if 0 <= choice <= count:

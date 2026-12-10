@@ -47,9 +47,9 @@ class UniversalParser:
     def validate_selector(self, selector):
         """Валидирует селектор."""
         if not selector.strip():
-            return False, "[!] Селектор не может быть пустой."
+            return False, "Селектор не может быть пустой."
         try:
             soupsieve.compile(selector)
             return True, ""
         except SelectorSyntaxError as e:
-            return False, str(e)
+            return False, "Селектор задан неправильно."
