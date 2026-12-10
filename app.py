@@ -139,14 +139,15 @@ class App:
             print_message(msg)
             return
         
-        field_attribute = ask("Введите аттрибут: ")
+        field_attribute = ask("Введите атрибут: ")
         self.fields.append(Field(field_name,field_selector,field_attribute))
         print("Поле добавлено.")
         if self.html:
-            example = self.parser.preview(self.html, self.base_url, self.container)
+            example = self.parser.preview(self.html, self.base_url, self.fields[-1], self.container)
             if not example:
                 print_message("Селектор ничего не нашёл.")
-            print(f"Пример значение: {example}")
+            else:
+                print(f"Пример значения: {example}")
             
         
 
