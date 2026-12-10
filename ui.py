@@ -37,7 +37,7 @@ def print_table(table: ParsedTable, limit = None):
     names = table.field_names
     head = " | ".join(names)
     print(head)
-    print("*" * len(head))
+    print("-" * len(head))
     rows = table.rows if limit is None else table.rows[:limit]
     for number, row in enumerate(rows, start = 1):
         line = []

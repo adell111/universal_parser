@@ -1,4 +1,4 @@
-from models import Field
+from models import Field,ParsedTable
 from parser import UniversalParser
 from fetcher import PageFetcher
 from ui import (
@@ -17,6 +17,7 @@ DEFAULT_FIELDS = [
     Field("Тег", "div.tags > a.tag", ""),
     Field("Ссылка", "a", "href")
 ] # Имя, селектор, атрибут.
+
 MAIN_MENU = [
     "Задать URL и загрузить страницу",
     "Задать контейнер (селектор карточки)",
@@ -33,6 +34,7 @@ class App:
         self.base_url = base_url
         self.parser = UniversalParser()
         self.fetcher = PageFetcher(TIMEOUT, USER_AGENT)
+        self.table = None
 
     def run(self):
         while True:
@@ -65,9 +67,17 @@ class App:
         self.base_url = final_url
         print(" Сайт загружен. ")
         print(" Длина HTML:", len(payload)) 
-        print(f" Контейнеров div.quote: {self.parser.count_matches(payload, self.container)}")
+        print(f" Контейнеров {self.container}: {self.parser.count_matches(payload, self.container)}")
         if final_url != url:
-            print(f"Перенаправление на {final_url}")    
+            print(f"Перенаправление на {final_url}")
+
+    def _build_table(self):
+        if not self.html:
+            print_message("Сначала загрузите страницу (пункт 1)")
+            return None
+        rows = self.parser.parse_page(self.html, self.base_url, self.fields, self.container)
+        names = [f.name for f in self.fields]
+        return ParsedTable(rows, names)
 
     def _set_container(self):
         print("Функция пока не реализована.\n")
@@ -76,7 +86,20 @@ class App:
         print("Функция пока не реализована.\n")
 
     def _preview(self):
-        print("Функция пока не реализована.\n")
+        table = self._build_table()
+        if table is None:
+            return
+        print_table(table, 5)
+        if table.count > 5:
+            print(f"Показано 5 из {table.count}")
 
     def _parse(self):
-        print("Функция пока не реализована.\n")
+        table = self._build_table()
+        if table is None:
+            return
+        self.table = table
+        if self.table.is_empty:
+            print_message("Ничего не найдено. Проверьте контейнер и селекторы.")
+        print_table(self.table)
+
+
