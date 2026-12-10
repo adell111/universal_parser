@@ -1,5 +1,12 @@
 class Field:
-    def __init__(self, name, selector, attribute=""):
+    """Поле с названием, селектором и атрибутом.
+    
+    Принимает:
+        Название поля
+        Селектор
+        Атрибут (по умолчанию пустой)
+    """
+    def __init__(self, name: str, selector: str, attribute: str =""):
         self.name = (name or "").strip()
         self.selector = (selector or "").strip()
         self.attribute = (attribute or "").strip()
