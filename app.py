@@ -1,3 +1,6 @@
+"""
+Приложение: меню и связка модулей.
+"""
 from urllib.parse import urljoin
 from pathlib import Path
 
@@ -46,7 +49,18 @@ SAVE_MENU = [
 ]
 
 class App:
+    """Главный класс программы. Хранит настройки и связывает модули.
+
+    Принимает:
+        url - адрес страницы
+        container - селектор карточки
+        fields - список полей
+        html - загруженный HTML
+        base_url - адрес после загрузки
+        next_selector - селектор ссылки на следующую страницу
+    """
     def __init__(self, url = "", container = "div.quote", fields = None, html = "",  base_url = "", next_selector = "li.next > a"):
+        """Создаёт парсер, загрузчик и пустую таблицу."""
         self.url = url
         self.container = container
         self.fields = fields or list(DEFAULT_FIELDS)
@@ -58,6 +72,7 @@ class App:
         self.next_selector = next_selector
 
     def run(self):
+        """Запускает главное меню и обрабатывает выбор пользователя."""
         while True:
             show_menu("Главное меню", MAIN_MENU)
             choice = ask_choice(len(MAIN_MENU))
@@ -86,6 +101,7 @@ class App:
             pause()
 
     def _load_page(self):
+        """Спрашивает URL, загружает страницу и сохраняет HTML."""
         url = ask(" Укажите URL сайта (https://quotes.toscrape.com/):") or "https://quotes.toscrape.com/"
         ok, payload, final_url = self.fetcher.fetch(url)
         if not ok:
@@ -101,6 +117,11 @@ class App:
             print(f"Перенаправление на {final_url}")
 
     def _build_table(self):
+        """Строит таблицу из загруженной страницы.
+
+        Возвращает:
+            ParsedTable или None, если страница не загружена.
+        """
         if not self.html:
             print_message("Сначала загрузите страницу (пункт 1)")
             return None
@@ -109,6 +130,7 @@ class App:
         return ParsedTable(rows, names)
 
     def _set_container(self):
+        """Спрашивает селектор контейнера и сохраняет его."""
         sel = ask(f"Введите селектор контейнера [текущий: {self.container}] (Enter - оставить): ")
         if not sel:
             return
@@ -125,6 +147,7 @@ class App:
                 print("Возможно неверный селектор.")
         
     def _edit_fields(self):
+        """Показывает меню настройки полей."""
         while True:
             show_menu("Настройка полей", FIELD_MENU, exit_text="Назад")
             choice = ask_choice(len(FIELD_MENU))
@@ -140,12 +163,14 @@ class App:
                 self._remove_field()
 
     def _show_fields(self):
+        """Выводит список текущих полей."""
         print(" | ".join(["Номер", "Название", "Селектор", "Атрибут"]))
         for num, field in enumerate(self.fields, start=1):
             name, selector, attribute = field.name, field.selector, field.attribute
             print(f"{num:<6}| {name:<8} | {selector:<9} | {attribute:<9}")
 
     def _add_field(self):
+        """Спрашивает параметры и добавляет новое поле."""
         field_name = ask("Введите название имя поля: ")
         if not field_name:
             print_message("Название не может быть пустым.")
@@ -173,6 +198,7 @@ class App:
                 print(f"Пример значения: {example}")
             
     def _remove_field(self):
+        """Удаляет выбранное поле."""
         if len(self.fields) == 1:
             print_message("Нельзя удалить последнее поле.")
             return
@@ -190,6 +216,7 @@ class App:
             return
         
     def _preview(self):
+        """Показывает первые 5 записей таблицы."""
         table = self._build_table()
         if table is None:
             return
@@ -198,6 +225,7 @@ class App:
             print(f"Показано 5 из {table.count}")
 
     def _parse(self):
+        """Разбирает страницу и сохраняет таблицу в self.table."""
         table = self._build_table()
         if table is None:
             return
@@ -207,6 +235,7 @@ class App:
         print_table(self.table)
 
     def _pagination(self):
+        """Загружает несколько страниц подряд и собирает общую таблицу."""
         if not self.html: 
             print_message("Сначала загрузите страницу (пункт 1)")
             return
@@ -262,6 +291,7 @@ class App:
         print(f"Обработано страниц: {pages}, записей: {self.table.count}")
 
     def _save(self):
+        """Сохраняет текущую таблицу в CSV или JSON."""
         if self.table is None:
             print_message("Сначала разберите страницу (пункт 5 или 6)")
             return
@@ -300,6 +330,7 @@ class App:
                 break
 
     def _search(self):
+        """Ищет текст по всем колонкам и оставляет найденные записи."""
         if self.table is None:
             print_message("Сначала разберите страницу (пункт 5 или 6)")
             return
@@ -319,6 +350,7 @@ class App:
         print(f"Найдено: {self.table.count}")
 
     def _sort(self):
+        """Сортирует таблицу по выбранной колонке."""
         if self.table is None:
             print_message("Сначала разберите страницу (пункт 5 или 6)")
             return

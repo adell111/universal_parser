@@ -1,3 +1,6 @@
+"""
+Загрузка страниц и обработка сетевых ошибок.
+"""
 import requests
 
 
@@ -11,6 +14,7 @@ class PageFetcher:
         user_agent: настройки того, как клиент представляется для сервера.
     """
     def __init__(self, timeout, user_agent):
+        """Сохраняет настройки и создаёт сессию с User-Agent."""
         self.user_agent = user_agent
         self.headers = {"User-Agent": user_agent}
         self.timeout = timeout

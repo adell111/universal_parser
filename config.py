@@ -1,3 +1,6 @@
+"""
+Настройки программы: таймаут, User-Agent, страницы и папка data.
+"""
 from pathlib import Path
 
 TIMEOUT = 15

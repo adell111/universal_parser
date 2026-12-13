@@ -1,3 +1,6 @@
+"""
+Разбор HTML: извлечение полей, карточек и ссылок пагинации.
+"""
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
 import soupsieve

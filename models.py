@@ -1,3 +1,6 @@
+"""
+Модели данных: поле и таблица результатов.
+"""
 class Field:
     """Поле с названием, селектором и атрибутом.
     
@@ -7,11 +10,17 @@ class Field:
         Атрибут (по умолчанию пустой)
     """
     def __init__(self, name: str, selector: str, attribute: str =""):
+        """Создаёт поле и убирает лишние пробелы."""
         self.name = (name or "").strip()
         self.selector = (selector or "").strip()
         self.attribute = (attribute or "").strip()
 
     def to_dict(self):
+        """Превращает поле в словарь.
+
+        Возвращает:
+            словарь с ключами name, selector, attribute.
+        """
         return {
             "name": self.name,
             "selector": self.selector,
@@ -19,6 +28,14 @@ class Field:
         }
     @staticmethod
     def from_dict(data: dict):
+        """Создаёт поле из словаря.
+
+        Принимает:
+            data - словарь с ключами name, selector, attribute.
+
+        Возвращает:
+            Field.
+        """
         return Field(data.get("name",""), data.get("selector",""),data.get("attribute","") )
 
 class ParsedTable:
@@ -32,23 +49,28 @@ class ParsedTable:
         field_names: список имён колонок, по умолчанию пустой.
     """
     def __init__(self, rows = None, field_names = None):
+        """Сохраняет записи и имена колонок."""
         self._rows = rows or []
         self._field_names = field_names or []
 
     @property
     def rows(self):
+        """Возвращает список записей."""
         return self._rows
 
     @property
     def field_names(self):
+        """Возвращает имена колонок."""
         return self._field_names
     
     @property
     def count(self):
+        """Возвращает количество записей."""
         return len(self._rows)
 
     @property
     def is_empty(self):
+        """Проверяет, что записей нет."""
         return self.count == 0       
         
     def find(self,text):
