@@ -1,3 +1,5 @@
+from pathlib import Path
+
 TIMEOUT = 15
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -5,3 +7,6 @@ USER_AGENT = (
     "Chrome/131.0.0.0 Safari/537.36"
 )
 DEFAULT_MAX_PAGES = 5
+
+BASE_DIR = Path(__file__).resolve().parent
+DATA_DIR = BASE_DIR / "data"

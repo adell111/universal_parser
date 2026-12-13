@@ -1,4 +1,5 @@
 from urllib.parse import urljoin
+from pathlib import Path
 
 from models import Field,ParsedTable
 from parser import UniversalParser
@@ -11,7 +12,8 @@ from ui import (
     print_table,
     print_message
 )
-from config import USER_AGENT, TIMEOUT, DEFAULT_MAX_PAGES
+from storage import save_csv, save_json
+from config import USER_AGENT, TIMEOUT, DEFAULT_MAX_PAGES, DATA_DIR
 
 DEFAULT_FIELDS = [
     Field("Цитата", "span.text", ""),
@@ -26,7 +28,8 @@ MAIN_MENU = [
     "Настроить поля",
     "Предпросмотр (первые 5 записей)",
     "Разобрать страницу и показать таблицу",
-    "Разобрать все страницы (пагинация)"
+    "Разобрать все страницы (пагинация)",
+    "Сохранить результат"
 ]
 
 FIELD_MENU = [
@@ -34,6 +37,12 @@ FIELD_MENU = [
     "Добавить поле",
     "Удалить поле",
     ]
+
+SAVE_MENU = [
+    "Сохранить в CSV",
+    "Сохранить в JSON"
+]
+
 class App:
     def __init__(self, url = "", container = "div.quote", fields = None, html = "",  base_url = "", next_selector = "li.next > a"):
         self.url = url
@@ -66,6 +75,8 @@ class App:
                 self._parse()
             elif choice == 6:
                 self._pagination()
+            elif choice == 7:
+                self._save()
             pause()
 
     def _load_page(self):
@@ -243,3 +254,41 @@ class App:
             print_message("Ничего не найдено. Проверьте контейнер и селекторы.")
         print_table(self.table)
         print(f"Обработано страниц: {pages}, записей: {self.table.count}")
+
+    def _save(self):
+        if self.table is None:
+            print_message("Сначала разберите страницу (пункт 5 или 6)")
+            return
+        if self.table.is_empty:
+            print_message("Сохранять нечего: таблица пуста")
+            return
+        while True:
+            show_menu("Формат файла", SAVE_MENU, exit_text="Назад")
+            choice = ask_choice(len(SAVE_MENU))
+            if choice == 0:
+                break
+            elif choice is None:
+                continue
+            elif choice == 1:
+                file_name = ask("Имя файла [result.csv]: ") or "result.csv"
+                if not file_name.lower().endswith(".csv"):
+                    file_name += ".csv"
+                path = Path(DATA_DIR) / file_name
+                ok, msg = save_csv(str(path), self.table.field_names, self.table.rows)
+                if not ok:
+                    print_message(msg)
+                    return
+                print(msg)
+                break
+
+            elif choice == 2:
+                file_name = ask("Имя файла [result.json]: ") or "result.json"
+                if not file_name.lower().endswith(".json"):
+                    file_name += ".json"
+                path = Path(DATA_DIR) / file_name
+                ok, msg = save_json(str(path), self.table.field_names, self.table.rows)
+                if not ok:
+                    print_message(msg)
+                    return
+                print(msg)
+                break
