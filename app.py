@@ -29,7 +29,9 @@ MAIN_MENU = [
     "Предпросмотр (первые 5 записей)",
     "Разобрать страницу и показать таблицу",
     "Разобрать все страницы (пагинация)",
-    "Сохранить результат"
+    "Сохранить результат",
+    "Поиск по таблице",
+    "Сортировка по колонке"
 ]
 
 FIELD_MENU = [
@@ -77,6 +79,10 @@ class App:
                 self._pagination()
             elif choice == 7:
                 self._save()
+            elif choice == 8:
+                self._search()
+            elif choice == 9:
+                self._sort()
             pause()
 
     def _load_page(self):
@@ -292,3 +298,41 @@ class App:
                     return
                 print(msg)
                 break
+
+    def _search(self):
+        if self.table is None:
+            print_message("Сначала разберите страницу (пункт 5 или 6)")
+            return
+        if self.table.is_empty:
+            print_message("Таблица пуста.")
+            return
+        query = ask("Что искать: ")
+        if not query:
+            print_message("Пустой запрос.")
+            return
+        found = self.table.find(query)
+        if not found:
+            print_message(f"Ничего не найдено по запросу: {query}")
+            return
+        self.table = ParsedTable(found, self.table.field_names)
+        print_table(self.table)
+        print(f"Найдено: {self.table.count}")
+
+    def _sort(self):
+        if self.table is None:
+            print_message("Сначала разберите страницу (пункт 5 или 6)")
+            return
+        if self.table.is_empty:
+            print_message("Таблица пуста.")
+            return
+        
+        names = self.table.field_names
+        print("Выберите по какому полю сортировать.")
+        show_menu("Колонки", names, exit_text="Назад")
+        choice = ask_choice(len(names))
+        if choice == 0 or choice is None:
+            return 
+        answer = ask("1 — по возрастанию, 2 — по убыванию [1]: ") or "1"
+        reverse = answer == "2"
+        self.table = self.table.sorted_by(names[choice - 1], reverse=reverse)
+        print_table(self.table)
