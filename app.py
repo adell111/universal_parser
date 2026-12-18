@@ -41,6 +41,7 @@ FIELD_MENU = [
     "Показать текущие поля",
     "Добавить поле",
     "Удалить поле",
+    "Удалить все поля"
     ]
 
 SAVE_MENU = [
@@ -161,9 +162,15 @@ class App:
                 self._add_field()
             elif choice == 3:
                 self._remove_field()
+            elif choice == 4:
+                self._clean_table()
+            pause()
 
     def _show_fields(self):
         """Выводит список текущих полей."""
+        if not self.fields:
+            print_message("Таблица пуста")
+            return
         print(" | ".join(["Номер", "Название", "Селектор", "Атрибут"]))
         for num, field in enumerate(self.fields, start=1):
             name, selector, attribute = field.name, field.selector, field.attribute
@@ -213,6 +220,14 @@ class App:
                 continue
             self.fields.pop(choice - 1)
             print("Поле удалено.")
+            return
+    def _clean_table(self):
+        answer = ask('Введите "clean", чтобы удалить все поля: ')
+        if answer.lower().strip() == "clean":
+            self.fields = []
+            print("Таблица успешно очищена.")
+        else:
+            print_message("Неверный ввод. Отмена удаления...")
             return
         
     def _preview(self):
